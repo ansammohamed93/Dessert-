@@ -97,31 +97,60 @@ document.querySelectorAll('.cake-cream, .cake-extra').forEach(item => {
   });
 });
 
-// ===== Drag & Drop =====
-canvas.addEventListener('mousedown', e => {
+function getCanvasCoordinates(event) {
   const rect = canvas.getBoundingClientRect();
-  const mouseX = e.clientX - rect.left;
-  const mouseY = e.clientY - rect.top;
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+
+  return {
+    x: (event.clientX - rect.left) * scaleX,
+    y: (event.clientY - rect.top) * scaleY
+  };
+}
+
+function startDragging(event) {
+  const point = getCanvasCoordinates(event);
 
   for (let i = elements.length - 1; i >= 0; i--) {
     const el = elements[i];
-    if (mouseX >= el.x && mouseX <= el.x + el.size && mouseY >= el.y && mouseY <= el.y + el.size) {
+    if (point.x >= el.x && point.x <= el.x + el.size && point.y >= el.y && point.y <= el.y + el.size) {
       draggingElement = el;
       break;
     }
   }
-});
+}
+
+// ===== Drag & Drop =====
+canvas.addEventListener('mousedown', startDragging);
 
 canvas.addEventListener('mousemove', e => {
   if (!draggingElement) return;
-  const rect = canvas.getBoundingClientRect();
-  draggingElement.x = e.clientX - rect.left - draggingElement.size/2;
-  draggingElement.y = e.clientY - rect.top - draggingElement.size/2;
+  const point = getCanvasCoordinates(e);
+  draggingElement.x = point.x - draggingElement.size / 2;
+  draggingElement.y = point.y - draggingElement.size / 2;
   drawCanvas();
 });
 
 canvas.addEventListener('mouseup', () => { draggingElement = null; });
 canvas.addEventListener('mouseleave', () => { draggingElement = null; });
+canvas.addEventListener('touchstart', e => {
+  e.preventDefault();
+  const touch = e.touches[0];
+  startDragging(touch);
+}, { passive: false });
+
+canvas.addEventListener('touchmove', e => {
+  if (!draggingElement) return;
+  e.preventDefault();
+  const touch = e.touches[0];
+  const point = getCanvasCoordinates(touch);
+  draggingElement.x = point.x - draggingElement.size / 2;
+  draggingElement.y = point.y - draggingElement.size / 2;
+  drawCanvas();
+}, { passive: false });
+
+canvas.addEventListener('touchend', () => { draggingElement = null; });
+canvas.addEventListener('touchcancel', () => { draggingElement = null; });
 
 // ===== Undo =====
 document.getElementById('undoBtn').addEventListener('click', () => {
@@ -162,8 +191,57 @@ document.querySelectorAll(".stars").forEach(starBox => {
   starBox.innerHTML = "⭐".repeat(rate) + "☆".repeat(5 - rate);
 });
 
+// ===== Reviews Drag to Scroll =====
+const reviewsRow = document.querySelector('.reviews-row');
+const reviewsTrack = document.querySelector('.reviews-track');
 
+if (reviewsRow && reviewsTrack) {
+  let isDragging = false;
+  let startX = 0;
+  let startTranslate = 0;
+  let currentTranslate = 0;
 
+  function clampTranslate(value) {
+    const maxTranslate = Math.max(0, reviewsRow.scrollWidth - reviewsTrack.clientWidth);
+    return Math.min(0, Math.max(-maxTranslate, value));
+  }
+
+  function setRowTranslate(value) {
+    currentTranslate = clampTranslate(value);
+    reviewsRow.style.transform = `translateX(${currentTranslate}px)`;
+  }
+
+  reviewsRow.addEventListener('pointerdown', (event) => {
+    isDragging = true;
+    reviewsRow.classList.add('dragging');
+    reviewsRow.style.animation = 'none';
+    startX = event.clientX;
+    startTranslate = currentTranslate;
+    reviewsRow.setPointerCapture(event.pointerId);
+  });
+
+  reviewsRow.addEventListener('pointermove', (event) => {
+    if (!isDragging) return;
+    const deltaX = event.clientX - startX;
+    setRowTranslate(startTranslate + deltaX);
+  });
+
+  function stopDragging(event) {
+    if (!isDragging) return;
+    isDragging = false;
+    reviewsRow.classList.remove('dragging');
+    reviewsRow.style.animation = 'scrollReviews 22s linear infinite';
+    reviewsRow.style.transform = 'translateX(0px)';
+    currentTranslate = 0;
+    if (event && typeof event.pointerId !== 'undefined') {
+      reviewsRow.releasePointerCapture(event.pointerId);
+    }
+  }
+
+  reviewsRow.addEventListener('pointerup', stopDragging);
+  reviewsRow.addEventListener('pointerleave', stopDragging);
+  reviewsRow.addEventListener('pointercancel', stopDragging);
+}
 
 
 

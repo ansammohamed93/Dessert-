@@ -139,25 +139,39 @@ body{
   min-height: calc(100vh - 70px); /* ارتفاع الشاشة ناقص Navbar */
   align-items: center;
   padding: 120px 0;
- 
- 
 }
-.about-section h2{
 
-  padding-bottom: 20px;
-   text-shadow: 0 15px 50px #f90164; /* شادو وردي */
-}
-.about-contant{
+.about-section .container {
   display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(20px, 3vw, 40px);
+  flex-wrap: wrap;
+  padding-left: 12px;
+  padding-right: 12px;
 }
+
+.about-section h2{
+  padding-bottom: 20px;
+  text-shadow: 0 15px 50px #f90164; /* شادو وردي */
+}
+
+.about-contant {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+}
+
 .about-image {
   width: 40%; /* الصورة محددة الحجم */
   height: 500px;
-  
   box-shadow: 0 15px 50px #ff6f91be; /* شادو وردي */
   border-radius: 20px;
   overflow: hidden;
-  opacity: 1; /* جاهزة للتحريك */
+  opacity: 1;
+  flex: 0 1 48%;
+  max-width: 520px;
 }
 
 .about-image img {
@@ -169,8 +183,10 @@ body{
 
 .about-text {
   opacity: 1; /* جاهزة للتحريك */
-  padding: 40px;
-  width:55%;
+  padding: 40px 20px 40px 10px;
+  width: 55%;
+  flex: 0 1 48%;
+  max-width: 520px;
 }
 
 .section-title {
@@ -200,11 +216,16 @@ body{
 /* Responsive */
 
 @media (max-width: 992px) {
+  .about-section .container {
+    gap: 20px;
+  }
+
   .about-image {
     width: 60%;
     height: 450px;
     margin-bottom: 30px;
   }
+
   .about-text {
     width: 80%;
     text-align: center;
@@ -214,19 +235,25 @@ body{
 
 @media (max-width: 768px) {
   .about-section {
-    flex-direction: column; /* الصورة فوق النص */
     min-height: auto; /* عشان الشاشة تكون محتوى مناسب */
     padding: 40px 20px;
   }
 
+  .about-section .container {
+    flex-direction: column;
+    text-align: center;
+  }
+
   .about-image {
     width: 80%;
+    max-width: 480px;
     height: 350px;
     margin-bottom: 25px;
   }
 
   .about-text {
     width: 90%;
+    max-width: 480px;
     padding: 0;
   }
 }
@@ -265,12 +292,29 @@ body{
   padding: 120px 0;
   margin-top: 60px;
 }
+
+.menu-section .row {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  margin: 0 auto;
+  width: 100%;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
 .menu-section h2{
   color: #6d214f;
-text-shadow: 0 10px 30px #f90164;
-} 
+  text-shadow: 0 10px 30px #f90164;
+}
+
+.menu-item {
+  display: flex;
+  justify-content: center;
+}
+
 .menu-card {
-    color: #6d214f;
+  color: #6d214f;
   background: #fff;
   border-radius: 20px;
   overflow: hidden;
@@ -279,6 +323,8 @@ text-shadow: 0 10px 30px #f90164;
   box-shadow: 0 10px 30px rgba(255,182,193,0.7);
   cursor: pointer;
   transition: transform 0.3s, box-shadow 0.3s;
+  width: 100%;
+  height: 100%;
 }
 
 .menu-card img {
@@ -312,10 +358,24 @@ text-shadow: 0 10px 30px #f90164;
 }
 
 @media (max-width: 768px) {
+  .menu-section .row {
+    justify-content: center;
+  }
+
+  .menu-item {
+    width: 100%;
+    max-width: 420px;
+  }
+
   .menu-card img { height: 250px; object-fit: cover; }
 }
 
 @media (max-width: 576px) {
+  .menu-item {
+    width: 100%;
+    max-width: 100%;
+  }
+
   .menu-card img { height: 200px; }
 }
 
@@ -454,18 +514,24 @@ text-shadow: 0 10px 30px #f90164;
 
 .reviews-track {
   width: 100%;
- 
+  overflow: hidden;
+  cursor: grab;
 }
 
 .reviews-row {
   display: flex;
-  gap: 30px;
+  gap: 24px;
   width: max-content;
-  animation: scrollReviews 30s linear infinite;
+  animation: scrollReviews 22s linear infinite;
+  will-change: transform;
+  user-select: none;
+  cursor: grab;
+  touch-action: pan-y;
 }
 
-.reviews-row:hover {
-  animation-play-state: paused;
+.reviews-row.dragging {
+  animation: none;
+  cursor: grabbing;
 }
 
 .review-card {
@@ -473,9 +539,10 @@ text-shadow: 0 10px 30px #f90164;
   background: #fff;
   padding: 25px;
   border-radius: 25px;
-   box-shadow: 10px 10px rgba(255, 105, 180, 0.3);
+  box-shadow: 10px 10px rgba(255, 105, 180, 0.3);
   transition: 0.4s ease;
   position: relative;
+  flex-shrink: 0;
 }
 .reviews-section h2{
    text-shadow: 0 10px 30px #f90164;
@@ -587,28 +654,33 @@ text-shadow: 0 10px 30px #f90164;
 
 .builder-wrapper {
   display: flex;
+  align-items: center;
   justify-content: center;
-  gap: 50px;
-  flex-wrap: wrap;
+  gap: 24px;
+  flex-wrap: nowrap;
 }
 
 .cake-canvas-wrapper {
-  flex: 1;
-  min-width: 400px;
+  flex: 0 0 350px;
   display: flex;
   justify-content: center;
   align-items: center;
 }
 
 #cakeCanvas {
+  width: min(100%, 360px);
+  height: auto;
+  aspect-ratio: 1;
   border-radius: 20px;
   box-shadow: 0 10px 40px rgba(255, 105, 180, 0.3);
   background: #fff;
+  touch-action: none;
 }
 
 .cake-toolbox {
-  flex: 1;
-  min-width: 250px;
+  flex: 1 1 320px;
+  max-width: 430px;
+  min-width: 0;
   background: #ffe4ec;
   padding: 20px;
   border-radius: 20px;
@@ -620,17 +692,26 @@ text-shadow: 0 10px 30px #f90164;
   margin-bottom: 10px;
   font-size: 18px;
   color: #6d214f;
-   text-shadow: 0 10px 30px #f90164;
+  text-shadow: 0 10px 30px #f90164;
+}
+
+.cake-toolbox .cake-base-options,
+.cake-toolbox .cake-cream-options,
+.cake-toolbox .cake-extra-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .cake-toolbox img {
-  width: 60px;
-  height: 60px;
-  margin: 5px;
+  width: 46px;
+  height: 46px;
+  margin: 4px;
   cursor: pointer;
   border-radius: 10px;
   border: 2px solid transparent;
   transition: 0.3s;
+  object-fit: contain;
 }
 
 .cake-toolbox img:hover {
@@ -642,6 +723,7 @@ text-shadow: 0 10px 30px #f90164;
   margin-top: 20px;
   display: flex;
   justify-content: space-between;
+  gap: 10px;
 }
 
 .cake-buttons button {
@@ -653,6 +735,7 @@ text-shadow: 0 10px 30px #f90164;
   cursor: pointer;
   font-weight: 600;
   transition: 0.3s;
+  flex: 1;
 }
 
 .cake-buttons button:hover {
@@ -663,13 +746,65 @@ text-shadow: 0 10px 30px #f90164;
 @media (max-width: 992px) {
   .builder-wrapper {
     flex-direction: column;
+    gap: 16px;
     align-items: center;
   }
-  .cake-toolbox {
-    width: 90%;
-  }
+
   .cake-canvas-wrapper {
-    width: 90%;
+    flex-basis: auto;
+    width: 100%;
+    order: 1;
+  }
+
+  .cake-toolbox {
+    max-width: 420px;
+    width: 100%;
+    order: 2;
+    padding: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .cake-builder-section {
+    padding: 60px 0;
+  }
+
+  .builder-wrapper {
+    gap: 10px;
+  }
+
+  .cake-canvas-wrapper {
+    flex-basis: auto;
+    width: 100%;
+  }
+
+  #cakeCanvas {
+    width: min(100%, 230px);
+  }
+
+  .cake-toolbox {
+    max-width: 100%;
+    width: 100%;
+    padding: 12px;
+  }
+
+  .cake-toolbox h4 {
+    font-size: 15px;
+  }
+
+  .cake-toolbox img {
+    width: 34px;
+    height: 34px;
+    margin: 2px;
+  }
+
+  .cake-buttons {
+    margin-top: 14px;
+  }
+
+  .cake-buttons button {
+    padding: 8px 10px;
+    font-size: 12px;
   }
 }
 
@@ -840,15 +975,16 @@ text-shadow: 0 15px 50px #f90164; /* شادو وردي */
 
 /* ===== End Footer ===== */
 #End-footer {
-    align-items: center;
+  align-items: center;
   justify-content: space-between;
   border-top: 1px solid rgba(255,255,255,0.1);
   padding: 25px 0;
 }
 
 #End-footer .row2 {
+  display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 15px;
 }
@@ -857,14 +993,16 @@ text-shadow: 0 15px 50px #f90164; /* شادو وردي */
   text-align: center;
   width: 100%;
   color: #aaa;
-
+  margin: 0;
 }
-#End-footer .icons{
-  text-align: center;
-    align-items: center;
-     justify-content: center;
-     margin-left: 600px;
-     
+
+#End-footer .icons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-left: 0;
 }
 
 /* Social Icons */
